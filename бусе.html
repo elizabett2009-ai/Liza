@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ты меня любишь?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #fce4e4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            padding: 20px;
+        }
+
+        /* Контейнер, имитирующий телефон */
+        .phone-frame {
+            max-width: 400px;
+            width: 100%;
+            background: #fde8e8;
+            border-radius: 40px;
+            padding: 30px 25px 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 
+                        0 0 0 8px #3a3a3a,
+                        0 0 0 12px #1a1a1a;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        /* Верхняя панель с иконкой обновления */
+        .top-bar {
+            width: 100%;
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 30px;
+            min-height: 40px;
+        }
+
+        .refresh-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            font-size: 20px;
+            color: #b03030;
+            user-select: none;
+        }
+
+        .refresh-icon.visible {
+            opacity: 1;
+        }
+
+        .refresh-icon:active {
+            transform: scale(0.95);
+        }
+
+        /* Основной контент */
+        .content {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            flex-grow: 1;
+            justify-content: center;
+        }
+
+        /* Первый экран (вопрос) */
+        .screen-question {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .screen-question.hidden {
+            opacity: 0;
+            transform: scale(0.9);
+            pointer-events: none;
+            position: absolute;
+        }
+
+        /* Котик в коробке (первый слайд) */
+        .cat-in-box {
+            width: 220px;
+            height: 160px;
+            position: relative;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .box {
+            position: absolute;
+            bottom: 0;
+            width: 180px;
+            height: 100px;
+            border: 3px solid #8b6b5a;
+            border-radius: 12px;
+            background: #fce4e4;
+            z-index: 2;
+        }
+
+        .cat-head-first {
+            position: absolute;
+            width: 100px;
+            height: 70px;
+            background: white;
+            border: 3px solid #8b6b5a;
+            border-radius: 50% 50% 45% 45%;
+            bottom: 70px;
+            z-index: 3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cat-head-first::before,
+        .cat-head-first::after {
+            content: "";
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: white;
+            border: 3px solid #8b6b5a;
+            border-radius: 50% 50% 0 0;
+            top: -15px;
+        }
+
+        .cat-head-first::before {
+            left: 10px;
+            transform: rotate(-20deg);
+        }
+
+        .cat-head-first::after {
+            right: 10px;
+            transform: rotate(20deg);
+        }
+
+        .cat-ear-inner {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #ffb6c1;
+            border-radius: 50%;
+            top: 5px;
+        }
+
+        .cat-ear-inner.left { left: 14px; }
+        .cat-ear-inner.right { right: 14px; }
+
+        .cat-eye-first {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #4a3728;
+            border-radius: 50%;
+            top: 25px;
+        }
+
+        .cat-eye-first.left { left: 25px; }
+        .cat-eye-first.right { right: 25px; }
+
+        .cat-nose-first {
+            position: absolute;
+            width: 8px;
+            height: 6px;
+            background: #ffb6c1;
+            border-radius: 50%;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Сердечки вокруг коробки */
+        .hearts-container {
+            position: absolute;
+            bottom: -10px;
+            width: 220px;
+            height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1;
+        }
+
+        .heart-decoration {
+            position: absolute;
+            color: #ff9aa2;
+            font-size: 30px;
+            animation: floatHeart 2s ease-in-out infinite;
+        }
+
+        .heart-decoration:nth-child(1) { left: 10px; bottom: 0; animation-delay: 0s; }
+        .heart-decoration:nth-child(2) { left: 40px; bottom: 10px; animation-delay: 0.3s; font-size: 24px; }
+        .heart-decoration:nth-child(3) { left: 70px; bottom: -5px; animation-delay: 0.6s; font-size: 35px; }
+        .heart-decoration:nth-child(4) { left: 110px; bottom: 5px; animation-delay: 0.2s; font-size: 28px; }
+        .heart-decoration:nth-child(5) { right: 40px; bottom: 0; animation-delay: 0.8s; font-size: 32px; }
+        .heart-decoration:nth-child(6) { right: 10px; bottom: 10px; animation-delay: 0.4s; font-size: 26px; }
+
+        /* Вопрос */
+        .question-text {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2b2b2b;
+            margin: 25px 0 35px;
+            line-height: 1.3;
+            letter-spacing: 0.5px;
+        }
+
+        /* Кнопки */
+        .buttons {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 22px;
+            font-family: 'Georgia', serif;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-yes {
+            background: #f8c8dc;
+            color: #9e2a4d;
+            box-shadow: 0 4px 12px rgba(248, 200, 220, 0.6);
+            border: 1px solid #f0b0c8;
+        }
+
+        .btn-yes:active {
+            transform: scale(0.96);
+            background: #f5b8d0;
+        }
+
+        .btn-no {
+            background: #f5f5f0;
+            color: #b0a89a;
+            cursor: not-allowed;
+            box-shadow: none;
+            border: 1px solid #e8e2d8;
+        }
+
+        /* Второй экран (поздравление) */
+        .screen-greeting {
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .screen-greeting.visible {
+            display: flex;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* Котик с подарком */
+        .cat-with-gift {
+            width: 200px;
+            height: 180px;
+            position: relative;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .cat-body-gift {
+            position: absolute;
+            width: 130px;
+            height: 120px;
+            background: white;
+            border: 3px solid #8b6b5a;
+            border-radius: 50% 50% 45% 45%;
+            bottom: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 2;
+        }
+
+        .cat-head-gift {
+            position: absolute;
+            width: 100px;
+            height: 80px;
+            background: white;
+            border: 3px solid #8b6b5a;
+            border-radius: 50%;
+            bottom: 100px;
+            z-index: 3;
+        }
+
+        .cat-head-gift::before,
+        .cat-head-gift::after {
+            content: "";
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            background: white;
+            border: 3px solid #8b6b5a;
+            border-radius: 50% 50% 0 0;
+            top: -14px;
+        }
+
+        .cat-head-gift::before { left: 8px; transform: rotate(-20deg); }
+        .cat-head-gift::after { right: 8px; transform: rotate(20deg); }
+
+        .cat-eye-gift {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #4a3728;
+            border-radius: 50%;
+            top: 25px;
+        }
+
+        .cat-eye-gift.left { left: 22px; }
+        .cat-eye-gift.right { right: 22px; }
+
+        .cat-nose-gift {
+            position: absolute;
+            width: 6px;
+            height: 5px;
+            background: #ffb6c1;
+            border-radius: 50%;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .cat-mouth-gift {
+            position: absolute;
+            width: 20px;
+            height: 8px;
+            border-bottom: 2px solid #8b6b5a;
+            border-radius: 0 0 50% 50%;
+            top: 48px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Бантик на ухе */
+        .bow-gift {
+            position: absolute;
+            width: 30px;
+            height: 20px;
+            left: 0px;
+            top: 0px;
+            z-index: 4;
+        }
+
+        .bow-gift::before,
+        .bow-gift::after {
+            content: "";
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #f8c8dc;
+            border: 2px solid #8b6b5a;
+            border-radius: 50%;
+            top: 2px;
+        }
+
+        .bow-gift::before { left: 0; transform: rotate(-20deg); }
+        .bow-gift::after { right: 0; transform: rotate(20deg); }
+        
+        .bow-center-gift {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #e8a0b8;
+            border-radius: 50%;
+            top: 6px;
+            left: 11px;
+            z-index: 5;
+        }
+
+        /* Подарок */
+        .gift-box {
+            position: absolute;
+            bottom: 0;
+            width: 80px;
+            height: 70px;
+            background: #fce4e4;
+            border: 3px solid #8b6b5a;
+            border-radius: 8px;
+            z-index: 4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .gift-ribbon {
+            position: absolute;
+            width: 20px;
+            height: 74px;
+            background: #f8c8dc;
+            border: 2px solid #8b6b5a;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 4px;
+        }
+
+        .gift-ribbon-h {
+            position: absolute;
+            width: 84px;
+            height: 18px;
+            background: #f8c8dc;
+            border: 2px solid #8b6b5a;
+            top: 50%;
+            left: -5px;
+            transform: translateY(-50%);
+            border-radius: 4px;
+        }
+
+        .gift-bow {
+            position: absolute;
+            width: 40px;
+            height: 25px;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+        }
+
+        .gift-bow::before,
+        .gift-bow::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #f8c8dc;
+            border: 2px solid #8b6b5a;
+            border-radius: 50%;
+            top: 0;
+        }
+
+        .gift-bow::before { left: 0; transform: rotate(-20deg); }
+        .gift-bow::after { right: 0; transform: rotate(20deg); }
+        
+        .gift-bow-center {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #e8a0b8;
+            border-radius: 50%;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 6;
+            border: 1px solid #8b6b5a;
+        }
+
+        /* Лапки */
+        .paw-gift {
+            position: absolute;
+            width: 30px;
+            height: 15px;
+            background: white;
+            border: 2px solid #8b6b5a;
+            border-radius: 50% 50% 40% 40%;
+            bottom: 60px;
+            z-index: 5;
+        }
+
+        .paw-gift.left { left: 30px; transform: rotate(-10deg); }
+        .paw-gift.right { right: 30px; transform: rotate(10deg); }
+
+        /* Текст поздравления */
+        .greeting-text {
+            font-size: 22px;
+            color: #2b2b2b;
+            line-height: 1.6;
+            margin-top: 30px;
+            padding: 0 10px;
+        }
+
+        .greeting-text .emoji {
+            font-size: 28px;
+            display: inline-block;
+            margin: 0 5px;
+        }
+
+        /* Кнопка назад */
+        .back-btn {
+            margin-top: 30px;
+            padding: 12px 30px;
+            background: white;
+            border: 2px solid #d0c8c0;
+            border-radius: 50px;
+            font-size: 18px;
+            font-family: 'Georgia', serif;
+            color: #5a4a3a;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .back-btn:active {
+            transform: scale(0.96);
+            background: #f5f5f0;
+        }
+
+        /* Анимации */
+        @keyframes floatHeart {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(5deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Адаптив */
+        @media (max-width: 450px) {
+            .phone-frame {
+                padding: 20px 15px 30px;
+                border-radius: 30px;
+                box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1), 
+                            0 0 0 6px #3a3a3a,
+                            0 0 0 9px #1a1a1a;
+            }
+            .question-text {
+                font-size: 26px;
+                margin: 20px 0 25px;
+            }
+            .btn {
+                padding: 12px 30px;
+                font-size: 18px;
+            }
+            .greeting-text {
+                font-size: 18px;
+            }
+            .cat-in-box, .cat-with-gift {
+                transform: scale(0.9);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <!-- Верхняя панель с кнопкой обновления (появляется после поздравления) -->
+        <div class="top-bar">
+            <div class="refresh-icon" id="refreshBtn" title="Начать заново">⟳</div>
+        </div>
+
+        <div class="content">
+            <!-- Первый экран: Вопрос -->
+            <div class="screen-question" id="questionScreen">
+                <!-- Котик в коробке -->
+                <div class="cat-in-box">
+                    <div class="cat-head-first">
+                        <div class="cat-ear-inner left"></div>
+                        <div class="cat-ear-inner right"></div>
+                        <div class="cat-eye-first left"></div>
+                        <div class="cat-eye-first right"></div>
+                        <div class="cat-nose-first"></div>
+                    </div>
+                    <div class="box"></div>
+                    <div class="hearts-container">
+                        <div class="heart-decoration">♥</div>
+                        <div class="heart-decoration">♥</div>
+                        <div class="heart-decoration">♥</div>
+                        <div class="heart-decoration">♥</div>
+                        <div class="heart-decoration">♥</div>
+                        <div class="heart-decoration">♥</div>
+                    </div>
+                </div>
+
+                <div class="question-text">Ты меня любишь? ❤️</div>
+
+                <div class="buttons">
+                    <button class="btn btn-yes" id="yesBtn">ДА 💖</button>
+                    <button class="btn btn-no" disabled>Нет</button>
+                </div>
+            </div>
+
+            <!-- Второй экран: Поздравление -->
+            <div class="screen-greeting" id="greetingScreen">
+                <!-- Котик с подарком -->
+                <div class="cat-with-gift">
+                    <div class="cat-head-gift">
+                        <div class="bow-gift">
+                            <div class="bow-center-gift"></div>
+                        </div>
+                        <div class="cat-eye-gift left"></div>
+                        <div class="cat-eye-gift right"></div>
+                        <div class="cat-nose-gift"></div>
+                        <div class="cat-mouth-gift"></div>
+                    </div>
+                    <div class="cat-body-gift">
+                        <div class="paw-gift left"></div>
+                        <div class="paw-gift right"></div>
+                    </div>
+                    <div class="gift-box">
+                        <div class="gift-ribbon"></div>
+                        <div class="gift-ribbon-h"></div>
+                        <div class="gift-bow">
+                            <div class="gift-bow-center"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="greeting-text">
+                    🌸 Ты — настоящее чудо. Пусть этот день будет наполнен улыбками, приятными сюрпризами, заботой и теплом 🌸
+                </div>
+
+                <button class="back-btn" id="backBtn">← Назад</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yesBtn');
+        const backBtn = document.getElementById('backBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const questionScreen = document.getElementById('questionScreen');
+        const greetingScreen = document.getElementById('greetingScreen');
+
+        // Обработчик нажатия на "ДА"
+        yesBtn.addEventListener('click', () => {
+            // Скрываем вопрос
+            questionScreen.classList.add('hidden');
+            // Показываем поздравление
+            greetingScreen.classList.add('visible');
+            // Показываем кнопку обновления
+            refreshBtn.classList.add('visible');
+        });
+
+        // Обработчик нажатия на "Назад"
+        backBtn.addEventListener('click', () => {
+            // Скрываем поздравление
+            greetingScreen.classList.remove('visible');
+            // Показываем вопрос
+            questionScreen.classList.remove('hidden');
+            // Скрываем кнопку обновления
+            refreshBtn.classList.remove('visible');
+        });
+
+        // Обработчик нажатия на кнопку обновления (сброс)
+        refreshBtn.addEventListener('click', () => {
+            // Возвращаем всё в исходное состояние
+            greetingScreen.classList.remove('visible');
+            questionScreen.classList.remove('hidden');
+            refreshBtn.classList.remove('visible');
+        });
+
+        // Кнопка "Нет" заблокирована с помощью атрибута disabled в HTML
+    </script>
+</body>
+</html>
